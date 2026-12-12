@@ -1,0 +1,31 @@
+<!doctype html><html lang="en-IN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mandi lot search</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6ed;color:#202c23;font:16px system-ui}main{max-width:1000px;margin:auto;padding:32px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #aeb6a7}h1{font:normal clamp(32px,6vw,56px) Georgia;margin:12px 0 18px}a{color:#27513c}form{display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin:24px 0}label{display:grid;gap:5px;font-size:14px}input,select,button{border:1px solid #9eab98;border-radius:4px;padding:10px;font:inherit}button{background:#254d37;color:white;cursor:pointer}button:disabled{background:#768376}pre{border-left:4px solid #bb7031;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 18px;background:#e9eee4;line-height:1.45}details{margin:14px 0}#status{font-weight:bold}small{color:#505e50}
+</style><main><header><h1>Mandi lot search</h1><a href="/openapi.json">OpenAPI file</a></header>
+<p>Compare produce lots by market and asking price per quintal. All listings are generated examples.</p>
+<details><summary>API access</summary><label>Bearer token<input type="password" id="key" autocomplete="off"></label></details>
+<form id="form"><label>Search words<input id="words" placeholder="Basmati"></label><label>State<input id="state" placeholder="Punjab"></label><label>Sort by<select id="sort"><option value="newest">Latest arrival</option><option value="oldest">Earliest arrival</option><option value="price_asc">Lowest price</option><option value="price_desc">Highest price</option></select></label><button>Search lots</button><button type="button" id="next" disabled>Next page</button></form>
+<p id="status" role="status">Run a search to see the API response.</p><small id="route"></small><pre id="output">Results appear here.</pre></main><script>
+const el=id=>document.getElementById(id);
+if(location.hash){el('key').value=decodeURIComponent(location.hash.slice(1));history.replaceState(null,'','/')}
+let cursor=null;
+async function search(more=false){
+ const params=new URLSearchParams({limit:'3',sort:el('sort').value});
+ if(el('words').value)params.set('q',el('words').value);
+ if(el('state').value)params.set('state',el('state').value);
+ if(more && cursor)params.set('cursor',cursor);
+ const url='/v1/lots?'+params;
+ el('route').textContent='GET '+url.replace(/cursor=[^&]+/,'cursor=(previous page token)');
+ try{
+ const res=await fetch(url,{headers:{Authorization:'Bearer '+el('key').value}});
+ const data=await res.json();
+ el('status').textContent='HTTP '+res.status+(res.ok?'   ·   '+data.items.length+' lots returned':'   ·   '+data.error.code);
+ el('output').textContent=JSON.stringify(data,null,2);
+ cursor=data.next_cursor;
+ }catch(e){el('status').textContent='Connection failed';cursor=null}
+ el('next').disabled=!cursor;
+}
+el('form').onsubmit=e=>{e.preventDefault();search()};
+el('form').oninput=()=>{cursor=null;el('next').disabled=true};
+el('next').onclick=()=>search(true);
+</script></html>

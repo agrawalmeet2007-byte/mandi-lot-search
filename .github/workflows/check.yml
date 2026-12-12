@@ -1,0 +1,20 @@
+name: Verify catalogue
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python seed.py
+      - run: python benchmark.py | tee benchmark.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: query-evidence
+          path: benchmark.txt

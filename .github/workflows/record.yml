@@ -1,0 +1,30 @@
+name: Record API demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/record.py', '.github/workflows/record.yml']
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install playwright
+          python -m playwright install --with-deps chromium --only-shell
+      - run: python tools/record.py
+      - run: |
+          ffprobe -v error -show_entries format=duration -of csv=p=0 evidence/mandi-demo.mp4
+          if ! gh release view demo-v1 >/dev/null 2>&1; then
+            gh release create demo-v1 --target "$GITHUB_SHA" --title "Mandi lot search demo" --notes "A live Chromium recording of authenticated search, cursor pagination and input validation." evidence/mandi-demo.mp4 evidence/api-proof.png
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

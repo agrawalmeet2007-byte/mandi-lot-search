@@ -1,0 +1,20 @@
+test_cursor_bound_to_filters_and_signature (test_api.CatalogueTests.test_cursor_bound_to_filters_and_signature) ... ok
+test_empty_page (test_api.CatalogueTests.test_empty_page) ... ok
+test_full_text_with_filters (test_api.CatalogueTests.test_full_text_with_filters) ... ok
+test_http_contract (test_api.CatalogueTests.test_http_contract) ... 127.0.0.1 - - [12/Dec/2026 04:15:17] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:15:17] "GET /v1/lots HTTP/1.1" 401 -
+127.0.0.1 - - [12/Dec/2026 04:15:17] "GET /v1/lots?q=rice HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:15:17] "GET /v1/lots?limit=0 HTTP/1.1" 400 -
+127.0.0.1 - - [12/Dec/2026 04:15:17] "GET /v1/lots?sort=a&sort=b HTTP/1.1" 400 -
+127.0.0.1 - - [12/Dec/2026 04:15:17] "GET /v1/lots?bad=v HTTP/1.1" 400 -
+127.0.0.1 - - [12/Dec/2026 04:15:17] "GET /openapi.json HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:15:17] "GET /missing HTTP/1.1" 404 -
+ok
+test_locale (test_api.CatalogueTests.test_locale) ... ok
+test_pages_with_ties_and_later_inserts (test_api.CatalogueTests.test_pages_with_ties_and_later_inserts) ... ok
+test_seed_idempotent_and_versioned (test_api.CatalogueTests.test_seed_idempotent_and_versioned) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.611s
+
+OK
