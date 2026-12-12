@@ -19,6 +19,7 @@ def main():
         cases={'Latest arrivals':{},'Second price page':{'sort':'price_asc','cursor':second},
                'State and price':{'state':'Punjab','sort':'price_asc'},
                'Crop and arrival':{'crop':'Chilli'},
+               'All grower groups':{'q':'growers','sort':'price_asc'},
                'Two-word search':{'q':'Pusa Basmati'},
                'Search and state':{'q':'basmati','state':'Punjab','sort':'price_asc'}}
         passed=True

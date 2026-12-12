@@ -1,4 +1,5 @@
 """Local, read-only catalogue HTTP service."""
+from datetime import datetime
 import argparse
 import hmac
 import json
@@ -9,10 +10,13 @@ import webbrowser
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import parse_qsl,urlsplit,quote
-from search import page
+from search import IST,page
 from seed import ROOT,DATABASE,prepare,connect
 
 class Handler(BaseHTTPRequestHandler):
+    def log_date_time_string(self):
+        return datetime.now(IST).strftime('%d/%m/%Y %H:%M:%S IST')
+
     def send(self,status,data,kind='application/json'):
         if kind=='application/json':
             data=json.dumps(data,ensure_ascii=False).encode()

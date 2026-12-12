@@ -1,30 +1,37 @@
 1,20,000 generated lots | SQLite 3.53.1 | Linux x86_64
 One connection, five warm-ups and 40 measured executions per case. SQL plus fetch. Limit 20.
 
-Latest arrivals | median 0.03 ms | p95 0.05 ms | max 0.09 ms
+Latest arrivals | median 0.03 ms | p95 0.05 ms | max 0.07 ms
 SELECT * FROM lots WHERE id <= ? ORDER BY arrived DESC,id DESC LIMIT ?
   SCAN lots USING INDEX arrival_order
 
-Second price page | median 0.03 ms | p95 0.06 ms | max 0.18 ms
+Second price page | median 0.03 ms | p95 0.04 ms | max 0.06 ms
 SELECT * FROM lots WHERE id <= ? AND (price_paise,id) > (?,?) ORDER BY price_paise ASC,id ASC LIMIT ?
   SEARCH lots USING INDEX price_order (price_paise>?)
 
-State and price | median 0.03 ms | p95 0.05 ms | max 0.11 ms
+State and price | median 0.03 ms | p95 0.04 ms | max 0.06 ms
 SELECT * FROM lots WHERE id <= ? AND state = ? ORDER BY price_paise ASC,id ASC LIMIT ?
   SEARCH lots USING INDEX state_price (state=?)
 
-Crop and arrival | median 0.03 ms | p95 0.08 ms | max 0.10 ms
+Crop and arrival | median 0.03 ms | p95 0.05 ms | max 0.26 ms
 SELECT * FROM lots WHERE id <= ? AND crop = ? ORDER BY arrived DESC,id DESC LIMIT ?
   SEARCH lots USING INDEX crop_arrival (crop=?)
 
-Two-word search | median 6.09 ms | p95 6.49 ms | max 7.43 ms
+All grower groups | median 31.48 ms | p95 36.37 ms | max 79.75 ms
+SELECT * FROM lots WHERE id <= ? AND id IN (SELECT rowid FROM lot_words WHERE lot_words MATCH ?) ORDER BY price_paise ASC,id ASC LIMIT ?
+  SEARCH lots USING INTEGER PRIMARY KEY (rowid=?)
+  LIST SUBQUERY 1
+  SCAN lot_words VIRTUAL TABLE INDEX 0:M5
+  USE TEMP B-TREE FOR ORDER BY
+
+Two-word search | median 8.38 ms | p95 10.49 ms | max 10.86 ms
 SELECT * FROM lots WHERE id <= ? AND id IN (SELECT rowid FROM lot_words WHERE lot_words MATCH ?) ORDER BY arrived DESC,id DESC LIMIT ?
   SEARCH lots USING INTEGER PRIMARY KEY (rowid=?)
   LIST SUBQUERY 1
   SCAN lot_words VIRTUAL TABLE INDEX 0:M5
   USE TEMP B-TREE FOR ORDER BY
 
-Search and state | median 9.18 ms | p95 10.05 ms | max 10.46 ms
+Search and state | median 12.70 ms | p95 14.72 ms | max 14.90 ms
 SELECT * FROM lots WHERE id <= ? AND id IN (SELECT rowid FROM lot_words WHERE lot_words MATCH ?) AND state = ? ORDER BY price_paise ASC,id ASC LIMIT ?
   SEARCH lots USING INTEGER PRIMARY KEY (rowid=?)
   LIST SUBQUERY 1
